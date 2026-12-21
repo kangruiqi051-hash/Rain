@@ -1,6 +1,6 @@
 # jm214
 
-独立的非官方 LSPosed 模块，用于本地拦截 JMComic 2.1.14 的广告缓存读取与广告请求触发。本模块与 Rain 分开安装。请在 LSPosed 中启用本模块，勾选 JMComic 后强行停止并重新打开 JMComic。模块从已安装的 APK 读取本地脚本，不包含应用资源。
+独立的非官方 LSPosed 模块，用于本地拦截 JMComic 2.1.14 壳及 2.1.15 热更新脚本的广告缓存读取与广告请求触发。本模块与 Rain 分开安装。请在 LSPosed 中启用本模块，勾选 JMComic 后强行停止并重新打开 JMComic。模块从已安装的 APK 或本地热更新脚本读取资源，不包含应用资源。
 
 ## 作用域
 
@@ -18,7 +18,8 @@ LSPosed 日志标签：`JM214`
 
 ## 限制
 
-- 仅匹配 APK 内固定路径 `assets/public/static/js/main.e04c375d.js`，且要求原始字节数为 `820457`、SHA-256 与硬编码值完全一致；其他版本或已改动包会自动跳过。
+- 2.1.14 壳：仅匹配 APK 内固定路径 `assets/public/static/js/main.e04c375d.js`，原始字节数 `820457`，SHA-256 与硬编码值完全一致；其他版本或已改动包会自动跳过。
+- 2.1.15 热更新：`Patch.loadHot(File)` 匹配热更新脚本 `/static/js/main.e24b45fb.js`，原始字节数 `850482`，SHA-256 为 `ccfdc9b5064bbc67230613bf006a7b704a0b9421ea26c9e1609b2cd95dc6d7c9`，与 `Patch.load` 共用同一套校验和 `patch` 规则。
 - 依赖目标类与方法签名 `com.getcapacitor.P#f(WebResourceRequest)`，若上游混淆或结构变化会失效。
 - 仅将本地 `adsList`/`adsContent` 缓存读取替换为空对象并将 `ad_cache_version` 置为 `0`，不修改原始 APK，也不处理绕过该本地服务的请求。
 
@@ -29,10 +30,12 @@ LSPosed 日志标签：`JM214`
 ```powershell
 javac -encoding UTF-8 -d jm214/build/test jm214/Patch.java jm214/TestPatch.java
 java -cp jm214/build/test jm214.TestPatch "你的JMComic.apk" jm214/build/test/main.patched.js
+# 可选：同时校验 2.1.15 热更新脚本并输出补丁结果
+java -cp jm214/build/test jm214.TestPatch "你的JMComic.apk" jm214/build/test/main.patched.js "main.e24b45fb.js" jm214/build/test/main.hot.patched.js
 node --check jm214/build/test/main.patched.js
 ```
 
-`TestPatch` 会调用 `Patch.load` 并校验：返回结果非空且长度符合预期、目标特征已替换、无关/不完整/重复输入保持不变、二次执行幂等，最后输出补丁后的 JS 供 `node --check` 校验语法。
+`TestPatch` 会调用 `Patch.load`（传入第 3 个参数时还会调用 `Patch.loadHot`）并校验：返回结果非空且长度符合预期、目标特征已替换、无关/不完整/重复输入保持不变、二次执行幂等，最后输出补丁后的 JS（传入第 4 个参数时同时输出热更新补丁后的 JS）供 `node --check` 校验语法。
 
 ## 构建
 
