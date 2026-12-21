@@ -7,7 +7,7 @@ import java.util.zip.*;
 
 final class Patch {
     static final String PATH = "/static/js/main.e04c375d.js";
-    private static final String HASH = "1c7c28b2e9feb0e770d5b4f428cf40512bf7ddd30b547aea1f85f46bacae4ae7";
+    private static final String HASH = "b1febdd60dffb5c39370e3bfeb6f7db4d48ffbc500de332e1d8a9a16f0d4ac40";
 
     static String patch(String js) {
         String cache = "s=JSON.parse(localStorage.getItem(\"adsList\"))||{},"
