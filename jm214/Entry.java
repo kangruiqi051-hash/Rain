@@ -61,7 +61,7 @@ public final class Entry extends XposedModule {
                     return response;
                 }
             });
-            log(Log.INFO, TAG, "Installed P.f v1.3");
+            log(Log.INFO, TAG, "Installed P.f v1.4");
         } catch (Exception | LinkageError e) {
             log(Log.WARN, TAG, "Unsupported build or hook failure", e);
         }

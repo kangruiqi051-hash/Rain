@@ -34,9 +34,20 @@ final class Patch {
         for (String key : new String[]{refAnchor, btnAnchor, skipAnchor}) {
             if (!js.contains(key) || js.indexOf(key) != js.lastIndexOf(key)) return js;
         }
-        return js.replace(refAnchor, "autoPicked=(0,a.useRef)(!1)," + refAnchor)
+        String patched = js.replace(refAnchor, "autoPicked=(0,a.useRef)(!1)," + refAnchor)
                 .replace(btnAnchor, "return(0,C.jsxs)(\"button\",{ref:b=>{if(b&&t===0&&!autoPicked.current){autoPicked.current=!0;queueMicrotask(()=>{if(b.isConnected)b.click()})}},className:\"border-2 border-og rounded-full w-2/5")
                 .replace(skipAnchor, "(0,J.q0)(s),n(2)");
+        String ageBtnAnchor = "className:\"bg-og w-4/5 p-3 text-white\",disabled:k,"
+                + "onClick:()=>{document.body.classList.add(\"fade\"),N(!0),"
+                + "v||sessionStorage.setItem(\"state\",JSON.stringify(!0)),"
+                + "setTimeout((()=>{v?h():h(2)}),400)},"
+                + "children:k?(0,C.jsx)(i.A,{color:\"inherit\",size:16}):y(\"modal.age_confirmation\")";
+        if (!patched.contains(ageBtnAnchor) || patched.indexOf(ageBtnAnchor) != patched.lastIndexOf(ageBtnAnchor)) {
+            return patched;
+        }
+        return patched.replace(ageBtnAnchor,
+                "ref:b=>{if(b&&!b.dataset.jmAutoAge){queueMicrotask(()=>{if(b.isConnected&&!b.disabled&&!b.dataset.jmAutoAge){b.dataset.jmAutoAge=\"1\";b.click()}})}},"
+                        + ageBtnAnchor);
     }
 
     private static byte[] verifyAndPatch(byte[] bytes, String expectedHash, UnaryOperator<String> patcher) throws Exception {
