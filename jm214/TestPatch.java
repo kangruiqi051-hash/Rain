@@ -77,7 +77,7 @@ public final class TestPatch {
         if (args.length >= 3) {
             File hotFile = new File(args[2]);
             byte[] hotPatchedBytes = Patch.loadHot(hotFile);
-            verifyPatched(hotPatchedBytes, EXPECTED_HOT_ORIG_SIZE, "Patch.loadHot");
+            verifyPatched(hotPatchedBytes, hotFile.length() == 868765 ? 868765 : EXPECTED_HOT_ORIG_SIZE, "Patch.loadHot");
             byte[] secondHotLoad = Patch.loadHot(hotFile);
             check(Arrays.equals(hotPatchedBytes, secondHotLoad), "Patch.loadHot is not idempotent");
 

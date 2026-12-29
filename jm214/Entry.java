@@ -27,12 +27,12 @@ public final class Entry extends XposedModule {
                     if (uri == null) return response;
                     boolean isLocal = "localhost".equalsIgnoreCase(uri.getHost());
                     String path = uri.getPath();
-                    boolean isHot = Patch.HOT_PATH.equals(path) || Patch.ROUTE_PATH.equals(path);
-                    if (!isLocal || !"GET".equals(req.getMethod()) || (!Patch.PATH.equals(path) && !isHot)) {
+                    String hotRoot = Patch.hotRoot(path);
+                    if (!isLocal || !"GET".equals(req.getMethod()) || (!Patch.PATH.equals(path) && hotRoot == null)) {
                         return response;
                     }
-                    byte[] data = isHot ? Patch.loadHot(new java.io.File(
-                            param.getApplicationInfo().dataDir, "files/update_2.1.15/build" + path)) : Patch.load(apk);
+                    byte[] data = hotRoot != null ? Patch.loadHot(new java.io.File(
+                            param.getApplicationInfo().dataDir, hotRoot + path)) : Patch.load(apk);
                     if (data == null) {
                         log(Log.WARN, TAG, "Skipped unknown bundle");
                         return response;
@@ -61,7 +61,7 @@ public final class Entry extends XposedModule {
                     return response;
                 }
             });
-            log(Log.INFO, TAG, "Installed P.f v1.4");
+            log(Log.INFO, TAG, "Installed P.f v1.5");
         } catch (Exception | LinkageError e) {
             log(Log.WARN, TAG, "Unsupported build or hook failure", e);
         }

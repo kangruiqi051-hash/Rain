@@ -17,6 +17,15 @@ final class Patch {
     private static final int HOT_SIZE = 850482;
     private static final int ROUTE_SIZE = 43992;
 
+    private static final String MAIN17 = "/static/js/main.ebdc62f7.js";
+    private static final String ROUTE17 = "/static/js/5169.36c6da72.chunk.js";
+
+    static String hotRoot(String path) {
+        if (MAIN17.equals(path) || ROUTE17.equals(path)) return "files/update_2.1.17/build";
+        if (HOT_PATH.equals(path) || ROUTE_PATH.equals(path)) return "files/update_2.1.15/build";
+        return null;
+    }
+
     static String patch(String js) {
         String cache = "s=JSON.parse(localStorage.getItem(\"adsList\"))||{},"
                 + "l=JSON.parse(localStorage.getItem(\"adsContent\"))||{},";
@@ -28,20 +37,25 @@ final class Patch {
     }
 
     static String patchRoute(String js) {
-        String refAnchor = "v=U.A.hostServer,f=";
+        boolean newer = js.contains("v=J.A.hostServer,f=");
+        String refAnchor = newer ? "v=J.A.hostServer,f=" : "v=U.A.hostServer,f=";
         String btnAnchor = "return(0,C.jsxs)(\"button\",{className:\"border-2 border-og rounded-full w-2/5";
-        String skipAnchor = "(0,J.q0)(s),o?n(2):n()";
+        String skipAnchor = newer ? "(0,U.q0)(s),l?o(2):o()" : "(0,J.q0)(s),o?n(2):n()";
         for (String key : new String[]{refAnchor, btnAnchor, skipAnchor}) {
             if (!js.contains(key) || js.indexOf(key) != js.lastIndexOf(key)) return js;
         }
         String patched = js.replace(refAnchor, "autoPicked=(0,a.useRef)(!1)," + refAnchor)
                 .replace(btnAnchor, "return(0,C.jsxs)(\"button\",{ref:b=>{if(b&&t===0&&!autoPicked.current){autoPicked.current=!0;queueMicrotask(()=>{if(b.isConnected)b.click()})}},className:\"border-2 border-og rounded-full w-2/5")
-                .replace(skipAnchor, "(0,J.q0)(s),n(2)");
+                .replace(skipAnchor, newer ? "(0,U.q0)(s),o(2)" : "(0,J.q0)(s),n(2)");
         String ageBtnAnchor = "className:\"bg-og w-4/5 p-3 text-white\",disabled:k,"
                 + "onClick:()=>{document.body.classList.add(\"fade\"),N(!0),"
                 + "v||sessionStorage.setItem(\"state\",JSON.stringify(!0)),"
                 + "setTimeout((()=>{v?h():h(2)}),400)},"
                 + "children:k?(0,C.jsx)(i.A,{color:\"inherit\",size:16}):y(\"modal.age_confirmation\")";
+        if (newer) {
+            ageBtnAnchor = ageBtnAnchor.replace("disabled:k", "disabled:N")
+                    .replace("N(!0)", "k(!0)").replace("children:k?", "children:N?");
+        }
         if (!patched.contains(ageBtnAnchor) || patched.indexOf(ageBtnAnchor) != patched.lastIndexOf(ageBtnAnchor)) {
             return patched;
         }
@@ -78,7 +92,13 @@ final class Patch {
         long len = file.length();
         String expectedHash;
         UnaryOperator<String> patcher;
-        if (len == HOT_SIZE) {
+        if (len == 868765) {
+            expectedHash = "2ad9301ba0c22e7d6a18f8d6f2ad35b8b78cc2ad1bd1514947cdad0588ab1cb6";
+            patcher = Patch::patch;
+        } else if (len == 45409) {
+            expectedHash = "6b76738c0a551ef4a9db56f11dec2dfd6a6761a9f6f4a1c019a43b156710525a";
+            patcher = Patch::patchRoute;
+        } else if (len == HOT_SIZE) {
             expectedHash = HOT_HASH;
             patcher = Patch::patch;
         } else if (len == ROUTE_SIZE) {
